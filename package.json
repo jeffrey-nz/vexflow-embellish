@@ -1,0 +1,46 @@
+{
+  "name": "vexflow-embellish",
+  "version": "0.1.0",
+  "description": "Grace notes & ornaments for VexFlow from a tiny text syntax — write \"d5(g) c5(q)\" and attach beamed grace notes to a StaveNote in one call.",
+  "type": "module",
+  "main": "src/index.js",
+  "module": "src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [
+    "vexflow",
+    "music-notation",
+    "grace-notes",
+    "acciaccatura",
+    "appoggiatura",
+    "ornament",
+    "embellishment",
+    "sheet-music"
+  ],
+  "peerDependencies": {
+    "vexflow": ">=4"
+  },
+  "peerDependenciesMeta": {
+    "vexflow": {
+      "optional": true
+    }
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jeffrey-nz/vexflow-embellish.git"
+  },
+  "homepage": "https://github.com/jeffrey-nz/vexflow-embellish#readme",
+  "bugs": {
+    "url": "https://github.com/jeffrey-nz/vexflow-embellish/issues"
+  }
+}

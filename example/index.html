@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>vexflow-embellish — demo</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem; color: #222; }
+  h1 { font-size: 1.2rem; } code { background: #f2f2f2; padding: 0 .3em; border-radius: 3px; }
+  #out { background: #fff; border: 1px solid #ddd; border-radius: 6px; display: inline-block; }
+</style>
+</head>
+<body>
+  <h1>vexflow-embellish</h1>
+  <p>Rendering <code>e4(g) b4(g) d5(g) c5(q) f5(16.) e5(32)</code> — a 3-note grace
+     run into a C5 quarter, then a dotted-16th + 32nd.</p>
+  <div id="out"></div>
+
+  <!-- VexFlow from a CDN; the library itself is dependency-free. -->
+  <script src="https://cdn.jsdelivr.net/npm/vexflow@4.2.2/build/cjs/vexflow.js"></script>
+  <script type="module">
+    import { groupGraces, attachGraces } from '../src/index.js';
+    const VF = Vex.Flow;
+
+    const renderer = new VF.Renderer(document.getElementById('out'), VF.Renderer.Backends.SVG);
+    renderer.resize(520, 180);
+    const ctx = renderer.getContext();
+    const stave = new VF.Stave(10, 30, 480).addClef('treble').addTimeSignature('3/8');
+    stave.setContext(ctx).draw();
+
+    const notes = groupGraces('e4(g) b4(g) d5(g) c5(q) f5(16.) e5(32)').map(({ note, graces }) => {
+      const sn = new VF.StaveNote({
+        keys: note.pitches.map(p => p.key),
+        duration: note.dur + (note.dotted ? 'd' : ''),
+      });
+      if (graces.length) attachGraces(VF, sn, graces.map(g => g.pitches[0].key), { beam: true });
+      return sn;
+    });
+
+    const voice = new VF.Voice({ num_beats: 3, beat_value: 8 }).addTickables(notes);
+    new VF.Formatter().joinVoices([voice]).format([voice], 440);
+    voice.draw(ctx, stave);
+  </script>
+</body>
+</html>
