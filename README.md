@@ -120,5 +120,5 @@ See [`example/index.html`](example/index.html) for a runnable browser demo
 ## License
 
 MIT © contributors. Extracted from the
-[procmusic](https://github.com/jeffrey-nz/procmusic-dashboard) sheet‑music
-transcription tool, where it powers ornament rendering.
+procmusic sheet‑music
+transcription tool (private), where it powers ornament rendering.
