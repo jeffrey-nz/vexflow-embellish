@@ -1,10 +1,11 @@
 /**
- * Unit tests for the pure-JS parsing layer (no VexFlow needed).
+ * Unit tests for the pure-JS parsing layer (no VexFlow needed; makeGraceGroup
+ * runs against a two-class stand-in).
  * Run: npm test   (node --test)
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parsePitch, parseTokens, groupGraces } from '../src/index.js';
+import { parsePitch, parseTokens, groupGraces, makeGraceGroup } from '../src/index.js';
 
 test('parsePitch: naturals, sharps, flats', () => {
   assert.deepEqual(parsePitch('C4'), { step: 'c', alter: 0, octave: 4, midi: 60, key: 'c/4' });
@@ -51,4 +52,19 @@ test('groupGraces: no graces → plain passthrough', () => {
   const g = groupGraces('c5(q) e5(q)');
   assert.equal(g.length, 2);
   assert.ok(g.every(x => x.graces.length === 0));
+});
+
+test('parseTokens: skips durations outside the grammar and grace rests', () => {
+  const ev = parseTokens('c5(99) c5(0) c5(qw) c5(1) R(g) c5(64) R(w) d5(g)');
+  assert.deepEqual(ev.map(e => e.raw), ['c5(64)', 'R(w)', 'd5(g)']);
+});
+
+test('makeGraceGroup: an unparseable pitch throws a clear error', () => {
+  // A stand-in for the two VexFlow classes makeGraceGroup needs.
+  class GraceNote { constructor(cfg) { this.cfg = cfg; } addModifier() {} }
+  class GraceNoteGroup { constructor(notes) { this.notes = notes; } beamNotes() {} }
+  const VF = { GraceNote, GraceNoteGroup };
+  assert.deepEqual(makeGraceGroup(VF, 'e4 F#5').notes.map(n => n.cfg.keys), [['e/4'], ['f#/5']]);
+  assert.throws(() => makeGraceGroup(VF, 'e4 x9'), /cannot parse grace pitch "x9"/);
+  assert.throws(() => makeGraceGroup(VF, [['c4', 'zz']]), /cannot parse grace pitch "zz"/);
 });

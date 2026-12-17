@@ -22,7 +22,9 @@
  */
 
 const STEP = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 };
-const SEMI = { w: 1, h: 1, q: 1, 8: 1, 16: 1, 32: 1, 64: 1 }; // valid metrical tags
+// The metrical durations the grammar allows. The token regex accepts any run of
+// w/h/q/digits, so this is what keeps `c5(99)` or `c5(qw)` from becoming a note.
+const DURATIONS = new Set(['w', 'h', 'q', '8', '16', '32', '64']);
 
 /**
  * Parse a scientific pitch name into its parts.
@@ -46,7 +48,8 @@ export function parsePitch(name) {
  * @param {string} str e.g. "e4(g) b4(g) d5(g) c5(q) f5(16.)"
  * @returns {Array<{type:'note'|'rest'|'grace', pitches:Array, dur:string, dotted:boolean, raw:string}>}
  *   `pitches` is an array of parsePitch results (a chord = several; a rest = []).
- *   Unparseable tokens are skipped.
+ *   Unparseable tokens are skipped, including a duration outside `w h q 8 16 32 64`
+ *   and a grace rest (`R(g)`).
  */
 export function parseTokens(str) {
   const out = [];
@@ -55,7 +58,11 @@ export function parseTokens(str) {
     if (!m) continue;
     const tag = m[2].toLowerCase();
     const dotted = m[3] === '.';
-    if (/^r$/i.test(m[1])) { out.push({ type: 'rest', pitches: [], dur: tag, dotted, raw }); continue; }
+    if (tag !== 'g' && !DURATIONS.has(tag)) continue;
+    if (/^r$/i.test(m[1])) {
+      if (tag !== 'g') out.push({ type: 'rest', pitches: [], dur: tag, dotted, raw });
+      continue;
+    }
     const pitches = m[1].split('+').map(parsePitch).filter(Boolean);
     if (!pitches.length) continue;
     out.push({ type: tag === 'g' ? 'grace' : 'note', pitches, dur: tag, dotted, raw });
@@ -122,7 +129,11 @@ export function makeGraceGroup(VF, pitches, opts = {}) {
   if (!Array.isArray(list)) list = [list];
 
   const notes = list.map((entry) => {
-    const chord = Array.isArray(entry) ? entry.map(toSpec) : [toSpec(entry)];
+    const chord = (Array.isArray(entry) ? entry : [entry]).map((p) => {
+      const spec = toSpec(p);
+      if (!spec) throw new Error(`vexflow-embellish: cannot parse grace pitch ${JSON.stringify(p)}`);
+      return spec;
+    });
     const cfg = { keys: chord.map((c) => c.key), duration, slash };
     if (opts.clef) cfg.clef = opts.clef;
     const gn = new GraceNote(cfg);
