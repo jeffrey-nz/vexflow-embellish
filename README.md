@@ -19,7 +19,7 @@ version — use whichever you already have.
 ## Install
 
 ```sh
-npm install vexflow-embellish
+npm install github:jeffrey-nz/vexflow-embellish
 ```
 
 Or drop `src/index.js` into a project and `import` it directly (it's a single,
